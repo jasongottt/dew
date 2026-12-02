@@ -5,7 +5,7 @@ extends Node2D
 @export var has_shop := false
 # dark levels only show what's lit up
 @export var dark := false
-# a black cat runs across now and then, the mob chases it
+# a black cat might run across, the mob chases it. it's rare, see CAT_CHANCE
 @export var black_cat := false
 # rain over the whole level, see rain.tscn. untick it anywhere indoors
 @export var raining := true
@@ -25,6 +25,8 @@ const SHOP_TILE = Vector2i(17, 6)
 # the left gate's column and rows, the van drives in along them
 const LEFT_GATE = 8
 const VAN_ROWS = [9, 10, 11]
+# how likely a level with the cat is to get it at all. it only comes once
+const CAT_CHANCE = 0.25
 # the cat runs between opposite gates
 const CAT_GATES = [[Vector2i(17, 1), Vector2i(17, 19)], [Vector2i(8, 10), Vector2i(26, 10)]]
 
@@ -34,6 +36,7 @@ var rain_scene = preload("res://scenes/rain.tscn")
 var gloom_scene = preload("res://scenes/gloom.tscn")
 var dark_scene = preload("res://scenes/dark.tscn")
 var depth_scene = preload("res://scenes/depth.tscn")
+var doors_script = preload("res://scripts/doors.gd")
 var cat_time := 0.0
 var time_left := 0.0
 var exit_open := false
@@ -48,7 +51,10 @@ var paths = AStarGrid2D.new()
 
 func _ready():
 	time_left = wave_time
-	cat_time = randf_range(25, 45)
+	# somewhere in the middle of the wave, if it comes at all
+	cat_time = INF
+	if randf() < CAT_CHANCE:
+		cat_time = randf_range(0.25, 0.75) * wave_time
 	shoot_over($shootover)
 	make_gap()
 	map_paths()
@@ -56,6 +62,11 @@ func _ready():
 	start_spot = $Player.position
 	if raining:
 		make_rain()
+	# the gates are doors in the bar, see doors.gd
+	if not $floor.get_used_cells_by_id(doors_script.SOURCE).is_empty():
+		var doors = doors_script.new()
+		doors.level = self
+		add_child(doors)
 	if dark:
 		go_dark()
 	if boss_scene:
@@ -90,7 +101,7 @@ func _process(delta):
 			cat_time -= delta
 			if cat_time <= 0:
 				send_cat()
-				cat_time = randf_range(25, 45)
+				cat_time = INF
 	elif not exit_open and get_tree().get_nodes_in_group("enemies").is_empty():
 		open_exit()
 
