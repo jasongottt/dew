@@ -49,6 +49,7 @@ var paths = AStarGrid2D.new()
 func _ready():
 	time_left = wave_time
 	cat_time = randf_range(25, 45)
+	shoot_over($shootover)
 	make_gap()
 	map_paths()
 	check_start()
@@ -143,32 +144,45 @@ func random_spot(away_from = null, min_distance = 0.0):
 	for cell in $floor.get_used_cells():
 		var open = true
 		for next in [cell, cell + Vector2i.UP, cell + Vector2i.DOWN, cell + Vector2i.LEFT, cell + Vector2i.RIGHT]:
-			if $floor.get_cell_source_id(next) == -1 or $object.get_cell_source_id(next) != -1 or in_gap(next):
+			if $floor.get_cell_source_id(next) == -1 or $blocker.get_cell_source_id(next) != -1:
+				open = false
+			if $shootover.get_cell_source_id(next) != -1 or in_gap(next):
 				open = false
 		var spot = tile_position(cell)
 		if open and (away_from == null or spot.distance_to(away_from) >= min_distance):
 			spots.append(spot)
 	return spots.pick_random()
 
-# the gap between two roofs. paint it on a tile layer called "gap":
-# nobody can walk over it, but shots fly straight across
-func make_gap():
-	if not has_node("gap"):
-		return
-	# the tiles' own shapes would stop bullets too, so it gets its own.
-	# layer 1 stops the mob and layer 4 stops the player, bullets check neither
-	$gap.collision_enabled = false
+# every level has the same layers:
+#   floor      the floor
+#   shootover  nobody can walk on it but shots fly over, like a pool table
+#   accent     light, puddles and the like on top, they don't do anything
+#   blocker    stops everyone and their shots, like a wall
+#   border     covers the edges and the gates
+
+# a layer nobody can walk over but shots fly straight across.
+# the tiles' own shapes would stop bullets too, so it gets its own.
+# layer 1 stops the mob and layer 4 stops the player, bullets check neither
+func shoot_over(layer):
+	layer.collision_enabled = false
 	var body = StaticBody2D.new()
 	body.collision_layer = 1 + 8
 	body.collision_mask = 0
 	var square = RectangleShape2D.new()
-	square.size = $gap.tile_set.tile_size
-	for cell in $gap.get_used_cells():
+	square.size = layer.tile_set.tile_size
+	for cell in layer.get_used_cells():
 		var shape = CollisionShape2D.new()
 		shape.shape = square
-		shape.position = $gap.map_to_local(cell)
+		shape.position = layer.map_to_local(cell)
 		body.add_child(shape)
-	$gap.add_child(body)
+	layer.add_child(body)
+
+# the gap between two roofs. paint it on a tile layer called "gap":
+# it works like shootover, and the walls fade into the dark going down
+func make_gap():
+	if not has_node("gap"):
+		return
+	shoot_over($gap)
 	# the walls fade into the dark going down, see depth.tscn. it goes right
 	# after the gap so everyone and their shots are drawn over it
 	if $gap.get_used_cells().is_empty():
@@ -232,7 +246,7 @@ func walkable(cell):
 	# off the edge of the map, apart from the gates
 	if $floor.get_cell_source_id(cell) == -1 and $border.get_cell_source_id(cell) == -1:
 		return false
-	if in_gap(cell):
+	if in_gap(cell) or $shootover.get_cell_source_id(cell) != -1:
 		return false
 	# any tile with a wall shape on it
 	for layer in find_children("*", "TileMapLayer", false):

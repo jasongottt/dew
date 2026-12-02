@@ -161,9 +161,18 @@ func take_hit():
 
 func die():
 	invincible = true
+	# he pops, like prairie king. it plays while everything's frozen
+	$top.visible = false
+	$bottom.visible = false
+	$MuzzleFlash.visible = false
+	$death.visible = true
+	$death.play("die")
 	died.emit()
 
 func respawn():
+	$death.visible = false
+	$top.visible = true
+	$bottom.visible = true
 	blink()
 
 func blink():

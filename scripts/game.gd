@@ -5,6 +5,8 @@ const START_LIVES = 3
 # the levels in the order you play them. walking out of the last one
 # goes back to the first (there's no ending yet)
 const LEVELS = [
+	"res://scenes/bar1.tscn",
+	"res://scenes/bar2.tscn",
 	"res://scenes/lvl1.tscn",
 	"res://scenes/lvl2.tscn",
 	"res://scenes/lvl3.tscn",
