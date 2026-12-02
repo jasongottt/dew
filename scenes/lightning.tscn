@@ -3,10 +3,34 @@
 [ext_resource type="Script" path="res://scripts/lightning.gd" id="1_bolt"]
 [ext_resource type="Texture2D" path="res://sprites/lightning_mark.png" id="2_bolt"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_bolt")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_bolt")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_crackle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2")
+}],
+"loop": true,
+"name": &"crackle",
+"speed": 10.0
+}]
+
 [node name="Lightning" type="Node2D"]
 z_index = 1
 script = ExtResource("1_bolt")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 scale = Vector2(2.5, 2.5)
-texture = ExtResource("2_bolt")
+sprite_frames = SubResource("SpriteFrames_crackle")
+animation = &"crackle"
+autoplay = "crackle"

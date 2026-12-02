@@ -3,6 +3,28 @@
 [ext_resource type="Script" path="res://scripts/black_cat.gd" id="1_cat"]
 [ext_resource type="Texture2D" path="res://sprites/cat.png" id="2_cat"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_cat")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_cat")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_run"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cat"]
 size = Vector2(30, 30)
 
@@ -12,9 +34,11 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("1_cat")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 scale = Vector2(2.5, 2.5)
-texture = ExtResource("2_cat")
+sprite_frames = SubResource("SpriteFrames_run")
+animation = &"run"
+autoplay = "run"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_cat")

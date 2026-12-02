@@ -3,10 +3,32 @@
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
 [ext_resource type="Texture2D" uid="uid://cqishclvgf6n3" path="res://sprites/sheet.png" id="2_hud"]
 [ext_resource type="Texture2D" path="res://sprites/items/coin.png" id="3_hud"]
+[ext_resource type="Texture2D" path="res://sprites/hud.png" id="4_hud"]
+[ext_resource type="FontFile" path="res://sprites/hud_font.png" id="5_hud"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_head"]
 atlas = ExtResource("2_hud")
 region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_box"]
+atlas = ExtResource("4_hud")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clock"]
+atlas = ExtResource("4_hud")
+region = Rect2(24, 0, 12, 12)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bar"]
+atlas = ExtResource("4_hud")
+region = Rect2(36, 0, 5, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_time"]
+atlas = ExtResource("4_hud")
+region = Rect2(41, 0, 1, 4)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_boss"]
+atlas = ExtResource("4_hud")
+region = Rect2(42, 0, 1, 4)
 
 [sub_resource type="Shader" id="Shader_fog"]
 code = "shader_type canvas_item;
@@ -43,59 +65,114 @@ offset_bottom = 900.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
 
-[node name="TimeBar" type="ColorRect" parent="."]
-offset_left = 464.0
-offset_top = 12.0
-offset_right = 1144.0
-offset_bottom = 20.0
-color = Color(0.85, 0.85, 0.85, 1)
+[node name="Clock" type="TextureRect" parent="."]
+offset_left = 429.0
+offset_top = 2.0
+offset_right = 441.0
+offset_bottom = 14.0
+scale = Vector2(2.5, 2.5)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_clock")
 
-[node name="Item" type="ColorRect" parent="."]
-offset_left = 380.0
+[node name="TimeBar" type="NinePatchRect" parent="."]
+offset_left = 464.0
+offset_top = 7.0
+offset_right = 736.0
+offset_bottom = 15.0
+scale = Vector2(2.5, 2.5)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_bar")
+patch_margin_left = 2
+patch_margin_top = 2
+patch_margin_right = 2
+patch_margin_bottom = 2
+
+[node name="Time" type="TextureRect" parent="TimeBar"]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 270.0
+offset_bottom = 6.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_time")
+expand_mode = 1
+
+[node name="Boss" type="TextureRect" parent="TimeBar"]
+visible = false
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 270.0
+offset_bottom = 6.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_boss")
+expand_mode = 1
+
+[node name="Item" type="TextureRect" parent="."]
+offset_left = 364.0
 offset_top = 112.0
-offset_right = 440.0
-offset_bottom = 172.0
-color = Color(0.2, 0.2, 0.2, 1)
+offset_right = 388.0
+offset_bottom = 136.0
+scale = Vector2(2.5, 2.5)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_box")
 
 [node name="Icon" type="TextureRect" parent="Item"]
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 50.0
-offset_bottom = 50.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 20.0
+offset_bottom = 20.0
+mouse_filter = 2
 expand_mode = 1
 
-[node name="Lives" type="HBoxContainer" parent="."]
-offset_left = 380.0
-offset_top = 190.0
-offset_right = 470.0
-offset_bottom = 230.0
+[node name="Lives" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 364.0
+offset_top = 192.0
+offset_right = 404.0
+offset_bottom = 208.0
+scale = Vector2(2.5, 2.5)
+mouse_filter = 2
 
 [node name="Icon" type="TextureRect" parent="Lives"]
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
 texture = SubResource("AtlasTexture_head")
-expand_mode = 1
 
 [node name="Count" type="Label" parent="Lives"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+offset_left = 18.0
+offset_top = 5.0
+offset_right = 40.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_hud")
+theme_override_font_sizes/font_size = 7
 text = "x3"
 
-[node name="Coins" type="HBoxContainer" parent="."]
-offset_left = 380.0
-offset_top = 240.0
-offset_right = 470.0
-offset_bottom = 280.0
+[node name="Coins" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 364.0
+offset_top = 242.0
+offset_right = 404.0
+offset_bottom = 258.0
+scale = Vector2(2.5, 2.5)
+mouse_filter = 2
 
 [node name="Icon" type="TextureRect" parent="Coins"]
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
 texture = ExtResource("3_hud")
-expand_mode = 1
 
 [node name="Count" type="Label" parent="Coins"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
+offset_left = 18.0
+offset_top = 5.0
+offset_right = 40.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("5_hud")
+theme_override_font_sizes/font_size = 7
 text = "x0"
 
 [node name="Paused" type="Label" parent="."]

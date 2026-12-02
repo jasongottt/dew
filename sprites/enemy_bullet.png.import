@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c40ps50a0xx08"
-path="res://.godot/imported/shopkeeper.png-d205e9e6a846036392c3ea89f06d2ccf.ctex"
+uid="uid://dcbkc27xcxnx1"
+path="res://.godot/imported/enemy_bullet.png-16847a174fb5edd1f7d19849081ec81b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/shopkeeper.png"
-dest_files=["res://.godot/imported/shopkeeper.png-d205e9e6a846036392c3ea89f06d2ccf.ctex"]
+source_file="res://sprites/enemy_bullet.png"
+dest_files=["res://.godot/imported/enemy_bullet.png-16847a174fb5edd1f7d19849081ec81b.ctex"]
 
 [params]
 

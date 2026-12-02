@@ -14,11 +14,17 @@ extends Node2D
 @export var gloom := true
 # makes this a boss fight: no timer, no regular spawns
 @export var boss_scene: PackedScene
+# the arms dealer's van drives in the left gate and parks with its middle on
+# this column, see shop.tscn. if a wall or the gap is in the way it doesn't come
+@export var van_column := 11
 
 const EXIT_TILES = [Vector2i(16, 19), Vector2i(17, 19), Vector2i(18, 19)]
 # the top gate, where you walk in from the level before
 const ENTRANCE_TILES = [Vector2i(16, 1), Vector2i(17, 1), Vector2i(18, 1)]
 const SHOP_TILE = Vector2i(17, 6)
+# the left gate's column and rows, the van drives in along them
+const LEFT_GATE = 8
+const VAN_ROWS = [9, 10, 11]
 # the cat runs between opposite gates
 const CAT_GATES = [[Vector2i(17, 1), Vector2i(17, 19)], [Vector2i(8, 10), Vector2i(26, 10)]]
 
@@ -27,6 +33,7 @@ var cat_scene = preload("res://scenes/blackCat.tscn")
 var rain_scene = preload("res://scenes/rain.tscn")
 var gloom_scene = preload("res://scenes/gloom.tscn")
 var dark_scene = preload("res://scenes/dark.tscn")
+var depth_scene = preload("res://scenes/depth.tscn")
 var cat_time := 0.0
 var time_left := 0.0
 var exit_open := false
@@ -96,9 +103,21 @@ func open_exit():
 	for tile in EXIT_TILES:
 		$border.erase_cell(tile)
 	if has_shop:
-		var shop = shop_scene.instantiate()
-		shop.position = tile_position(SHOP_TILE)
-		add_child(shop)
+		send_van()
+
+func send_van():
+	for row in VAN_ROWS:
+		for x in range(LEFT_GATE, van_column + 2):
+			if not walkable(Vector2i(x, row)):
+				push_warning("%s: the van can't get in from the left gate to column %s, so there's no shop here" % [scene_file_path, van_column])
+				return
+	var shop = shop_scene.instantiate()
+	shop.stop = to_local(tile_position(Vector2i(van_column, VAN_ROWS[1])))
+	shop.gate_x = floor_area().position.x
+	shop.position = Vector2(shop.gate_x - 80, shop.stop.y)
+	add_child(shop)
+	# behind the player, so you're drawn in front of it at the door
+	move_child(shop, $Player.get_index())
 
 func send_cat():
 	# only between gates that are open on this level
@@ -150,6 +169,13 @@ func make_gap():
 		shape.position = $gap.map_to_local(cell)
 		body.add_child(shape)
 	$gap.add_child(body)
+	# the walls fade into the dark going down, see depth.tscn. it goes right
+	# after the gap so everyone and their shots are drawn over it
+	if $gap.get_used_cells().is_empty():
+		return
+	var depth = depth_scene.instantiate()
+	depth.gap = $gap
+	$gap.add_sibling(depth)
 
 func make_rain():
 	var rain = rain_scene.instantiate()

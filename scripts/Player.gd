@@ -15,6 +15,8 @@ var flash_left = 0.0
 var effects = {}
 # 1 is a fully white screen, fades back to 0 over a second
 var whiteout = 0.0
+# standing at the van's door, Space and the arrows are for buying (see shop.gd)
+var shopping = false
 
 func _ready():
 	# the gap between roofs is on layer 4, so you can't walk off the edge
@@ -35,7 +37,7 @@ func _physics_process(delta):
 	else:
 		modulate = Color(1, 1, 1)
 
-	if Input.is_action_just_pressed("use") and Game.held_item != "":
+	if Input.is_action_just_pressed("use") and Game.held_item != "" and not shopping:
 		var item = Game.held_item
 		Game.held_item = ""
 		$Powerups.use(item)
@@ -76,7 +78,7 @@ func _physics_process(delta):
 	else:
 		velocity = motion * current_speed()
 	move_and_slide()
-	if $Timer.is_stopped():
+	if $Timer.is_stopped() and not shopping:
 		if Input.is_action_pressed("up") and Input.is_action_pressed("right"):
 			bullet_rotation = 315
 		elif Input.is_action_pressed("up") and Input.is_action_pressed("left"):

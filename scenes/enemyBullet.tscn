@@ -1,23 +1,44 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/enemy_bullet.gd" id="1_eb"]
-[ext_resource type="Texture2D" uid="uid://cqishclvgf6n3" path="res://sprites/sheet.png" id="2_eb"]
+[ext_resource type="Texture2D" path="res://sprites/enemy_bullet.png" id="2_eb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_eb"]
 size = Vector2(10, 10)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink1"]
+atlas = ExtResource("2_eb")
+region = Rect2(0, 0, 6, 6)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blink2"]
+atlas = ExtResource("2_eb")
+region = Rect2(6, 0, 6, 6)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_blink"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blink2")
+}],
+"loop": true,
+"name": &"blink",
+"speed": 8.0
+}]
+
 [node name="EnemyBullet" type="Area2D" groups=["enemy_bullets"]]
-z_index = 6
+z_index = 31
 collision_layer = 0
 collision_mask = 4
 script = ExtResource("1_eb")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-modulate = Color(1, 0.25, 0.25, 1)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 scale = Vector2(2.5, 2.5)
-texture = ExtResource("2_eb")
-region_enabled = true
-region_rect = Rect2(6, 21, 4, 4)
+sprite_frames = SubResource("SpriteFrames_blink")
+animation = &"blink"
+autoplay = "blink"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_eb")

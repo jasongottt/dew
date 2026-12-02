@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/depth.gd" id="1_depth"]
+
+[sub_resource type="Shader" id="Shader_depth"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+
+// the walls of the buildings fade into the dark going down the gap between
+// roofs, in art pixels and dithered like gloom.tscn (see depth.gd)
+// what it fades into
+uniform vec4 color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// how far down from the roof edge it starts to fade, in art pixels (a tile is 16)
+uniform float start = 12.0;
+// how far down it's as dark as it gets
+uniform float bottom = 40.0;
+// how dark it gets down there, 1 is all the way
+uniform float darkness : hint_range(0.0, 1.0) = 1.0;
+// how many shades it fades through. it's dithered in between
+uniform int shades : hint_range(1, 16) = 4;
+// depth.gd fills these in from the gap layer
+uniform sampler2D rows : filter_nearest;
+uniform vec2 tile = vec2(16.0);
+uniform float pixel = 2.5;
+
+varying vec2 spot;
+
+void vertex() {
+	spot = VERTEX;
+}
+
+void fragment() {
+	// whole art pixels
+	vec2 p = floor(spot / pixel);
+	float row = texelFetch(rows, ivec2(floor(p / tile)), 0).r;
+	// how far below the roof edge this is, in art pixels
+	float down = (row - 1.0) * tile.y + mod(p.y, tile.y);
+	float f = clamp((down - start) / max(bottom - start, 1.0), 0.0, 1.0) * darkness;
+	// ordered dither, the same as gloom.tscn
+	const float BAYER[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
+	float dither = (BAYER[int(mod(p.y, 4.0)) * 4 + int(mod(p.x, 4.0))] + 0.5) / 16.0;
+	float shade = floor(f * float(shades) + dither) / float(shades);
+	// off the gap there's nothing to fade
+	COLOR = vec4(color.rgb, row > 0.5 ? shade : 0.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_depth"]
+resource_local_to_scene = true
+shader = SubResource("Shader_depth")
+
+[node name="Depth" type="ColorRect"]
+material = SubResource("ShaderMaterial_depth")
+mouse_filter = 2
+script = ExtResource("1_depth")

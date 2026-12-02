@@ -4,13 +4,37 @@
 [ext_resource type="Texture2D" path="res://sprites/flare.png" id="2_flare"]
 [ext_resource type="Texture2D" uid="uid://cjt8nslnir1g6" path="res://sprites/light.webp" id="3_flare"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_1"]
+atlas = ExtResource("2_flare")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2"]
+atlas = ExtResource("2_flare")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_burn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2")
+}],
+"loop": true,
+"name": &"burn",
+"speed": 8.0
+}]
+
 [node name="Flare" type="Node2D" groups=["flares"]]
 z_index = 1
 script = ExtResource("1_flare")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 scale = Vector2(2.5, 2.5)
-texture = ExtResource("2_flare")
+sprite_frames = SubResource("SpriteFrames_burn")
+animation = &"burn"
+autoplay = "burn"
 
 [node name="PointLight2D" type="PointLight2D" parent="."]
 visible = false
