@@ -3,6 +3,8 @@ extends Node2D
 @export var wave_time := 60.0
 # the merchant shows up once the level is cleared
 @export var has_shop := false
+# indoors the van can't get in, so he walks in with a crate of gear instead
+@export var shop_on_foot := false
 # dark levels only show what's lit up
 @export var dark := false
 # a black cat might run across, the mob chases it. it's rare, see CAT_CHANCE
@@ -15,7 +17,8 @@ extends Node2D
 # makes this a boss fight: no timer, no regular spawns
 @export var boss_scene: PackedScene
 # the arms dealer's van drives in the left gate and parks with its middle on
-# this column, see shop.tscn. if a wall or the gap is in the way it doesn't come
+# this column, see shop.tscn. if a wall or the gap is in the way it doesn't come.
+# on foot he puts his crate down on this column instead, see dealer.tscn
 @export var van_column := 11
 
 const EXIT_TILES = [Vector2i(16, 19), Vector2i(17, 19), Vector2i(18, 19)]
@@ -31,6 +34,7 @@ const CAT_CHANCE = 0.25
 const CAT_GATES = [[Vector2i(17, 1), Vector2i(17, 19)], [Vector2i(8, 10), Vector2i(26, 10)]]
 
 var shop_scene = preload("res://scenes/shop.tscn")
+var dealer_scene = preload("res://scenes/dealer.tscn")
 var cat_scene = preload("res://scenes/blackCat.tscn")
 var rain_scene = preload("res://scenes/rain.tscn")
 var gloom_scene = preload("res://scenes/gloom.tscn")
@@ -114,8 +118,25 @@ func open_exit():
 	exit_open = true
 	for tile in EXIT_TILES:
 		$border.erase_cell(tile)
-	if has_shop:
+	if has_shop and shop_on_foot:
+		send_dealer()
+	elif has_shop:
 		send_van()
+
+# he walks in the left gate and round anything in the way
+func send_dealer():
+	var from = Vector2i(LEFT_GATE, VAN_ROWS[1])
+	var to = Vector2i(van_column, VAN_ROWS[1])
+	var way = paths.get_id_path(from, to)
+	if way.is_empty():
+		push_warning("%s: the dealer can't get in from the left gate to column %s, so there's no shop here" % [scene_file_path, van_column])
+		return
+	var dealer = dealer_scene.instantiate()
+	dealer.position = to_local(tile_position(from))
+	for cell in way.slice(1):
+		dealer.path.append(to_local(tile_position(cell)))
+	add_child(dealer)
+	move_child(dealer, $Player.get_index())
 
 func send_van():
 	for row in VAN_ROWS:

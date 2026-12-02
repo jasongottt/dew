@@ -38,6 +38,7 @@ func _process(_delta):
 	var people = [level.get_node("Player")]
 	people.append_array(get_tree().get_nodes_in_group("enemies"))
 	people.append_array(get_tree().get_nodes_in_group("cats"))
+	people.append_array(get_tree().get_nodes_in_group("dealer"))
 	for door in doors:
 		var open = people.any(func(body): return level.cell_at(body.global_position) in door.near)
 		if open != door.open:

@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dealer.gd" id="1_dealer"]
+[ext_resource type="Texture2D" uid="uid://bsnd7d3pn267m" path="res://sprites/dealer_crate.png" id="2_crate"]
+[ext_resource type="Texture2D" path="res://sprites/dealer.png" id="3_dealer"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_carry1"]
+atlas = ExtResource("2_crate")
+region = Rect2(0, 0, 16, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_carry2"]
+atlas = ExtResource("2_crate")
+region = Rect2(16, 0, 16, 19)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_crate"]
+atlas = ExtResource("2_crate")
+region = Rect2(32, 0, 16, 19)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_crate"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_carry1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_carry2")
+}],
+"loop": true,
+"name": &"carry",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_crate")
+}],
+"loop": true,
+"name": &"parked",
+"speed": 1.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dealer1"]
+atlas = ExtResource("3_dealer")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dealer2"]
+atlas = ExtResource("3_dealer")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dealer"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dealer1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dealer2")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 1.5
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(34, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(110, 100)
+
+[node name="Stall" type="Node2D"]
+script = ExtResource("1_dealer")
+top_speed = 110.0
+
+[node name="Dealer" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -27.5)
+scale = Vector2(2.5, 2.5)
+sprite_frames = SubResource("SpriteFrames_dealer")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(2.5, 2.5)
+position = Vector2(0, -4)
+sprite_frames = SubResource("SpriteFrames_crate")
+animation = &"carry"
+autoplay = "carry"
+
+[node name="Body" type="StaticBody2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_body")
+disabled = true
+
+[node name="Door" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Door"]
+position = Vector2(0, 6)
+shape = SubResource("RectangleShape2D_door")
+
+[node name="Front" type="Node2D" parent="."]
+z_index = 32
+z_as_relative = false
+position = Vector2(0, -10)
+
+[node name="Prompt" type="Label" parent="Front"]
+visible = false
+offset_left = -40.0
+offset_top = -72.0
+offset_right = 40.0
+offset_bottom = -44.0
+theme_override_font_sizes/font_size = 20
+text = "space"
+horizontal_alignment = 1
+
+[node name="Menu" type="Node2D" parent="Front"]
+visible = false
+position = Vector2(0, -130)
+
+[node name="Back" type="ColorRect" parent="Front/Menu"]
+offset_left = -100.0
+offset_top = -40.0
+offset_right = 100.0
+offset_bottom = 52.0
+mouse_filter = 2
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Pick" type="ColorRect" parent="Front/Menu"]
+offset_left = -84.0
+offset_top = -34.0
+offset_right = -36.0
+offset_bottom = 14.0
+mouse_filter = 2
+color = Color(0.85, 0.85, 0.85, 1)
+
+[node name="Inner" type="ColorRect" parent="Front/Menu/Pick"]
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 45.0
+offset_bottom = 45.0
+mouse_filter = 2
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="Item1" type="Node2D" parent="Front/Menu"]
+position = Vector2(-60, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="Front/Menu/Item1"]
+scale = Vector2(2.5, 2.5)
+
+[node name="Price" type="Label" parent="Front/Menu/Item1"]
+offset_left = -30.0
+offset_top = 28.0
+offset_right = 30.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 20
+text = "0"
+horizontal_alignment = 1
+
+[node name="Item2" type="Node2D" parent="Front/Menu"]
+position = Vector2(0, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="Front/Menu/Item2"]
+scale = Vector2(2.5, 2.5)
+
+[node name="Price" type="Label" parent="Front/Menu/Item2"]
+offset_left = -30.0
+offset_top = 28.0
+offset_right = 30.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 20
+text = "0"
+horizontal_alignment = 1
+
+[node name="Item3" type="Node2D" parent="Front/Menu"]
+position = Vector2(60, -10)
+
+[node name="Sprite2D" type="Sprite2D" parent="Front/Menu/Item3"]
+scale = Vector2(2.5, 2.5)
+
+[node name="Price" type="Label" parent="Front/Menu/Item3"]
+offset_left = -30.0
+offset_top = 28.0
+offset_right = 30.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 20
+text = "0"
+horizontal_alignment = 1
+
+[connection signal="body_entered" from="Door" to="." method="_on_door_body_entered"]
+[connection signal="body_exited" from="Door" to="." method="_on_door_body_exited"]
