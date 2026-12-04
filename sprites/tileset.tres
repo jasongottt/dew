@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bvq3qtq6fgixe" path="res://sprites/alley.png" id="4_alley"]
 [ext_resource type="Texture2D" uid="uid://2bho2q10hl5s" path="res://sprites/light_overlays.png" id="5_light"]
 [ext_resource type="Texture2D" uid="uid://gfjrccphytus" path="res://sprites/doors.png" id="6_doors"]
+[ext_resource type="Texture2D" uid="uid://ctit85qcw41fc" path="res://sprites/club.png" id="7_club"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xmh5c"]
 resource_name = "sheet"
@@ -363,6 +364,23 @@ texture = ExtResource("6_doors")
 6:1/0 = 0
 6:2/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_club"]
+resource_name = "club"
+texture = ExtResource("7_club")
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:0/0 = 0
+2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
 [resource]
 physics_layer_0/collision_layer = 7
 physics_layer_0/collision_mask = 5
@@ -373,3 +391,4 @@ sources/3 = SubResource("TileSetAtlasSource_bar")
 sources/4 = SubResource("TileSetAtlasSource_alley")
 sources/5 = SubResource("TileSetAtlasSource_light")
 sources/6 = SubResource("TileSetAtlasSource_doors")
+sources/7 = SubResource("TileSetAtlasSource_club")

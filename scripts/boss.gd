@@ -7,6 +7,9 @@ func _ready():
 	super()
 	add_to_group("bosses")
 	max_health = health
+	# he's made while the old level's still scrolling away, so find_child can
+	# pick up its player instead of you. a boss is always in the level, so it's this one
+	player = get_parent().get_node("Player")
 
 # lightning and the lucky coin hurt a boss instead of killing it
 func damage_boss(amount):

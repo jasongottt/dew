@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://77l214eqov24" path="res://scenes/basicEnemy.tscn" id="1_base"]
 [ext_resource type="Script" path="res://scripts/duelist.gd" id="2_script"]
 [ext_resource type="Texture2D" path="res://sprites/enemies.png" id="3_art"]
+[ext_resource type="Texture2D" uid="uid://bw3e5jpqfsbr0" path="res://sprites/duelist_sax.png" id="4_sax"]
+[ext_resource type="Texture2D" uid="uid://dbutiqoma8r2t" path="res://sprites/dash_line.png" id="5_dash"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
 atlas = ExtResource("3_art")
@@ -11,6 +13,18 @@ region = Rect2(0, 144, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
 atlas = ExtResource("3_art")
 region = Rect2(16, 144, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sax1"]
+atlas = ExtResource("4_sax")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sax2"]
+atlas = ExtResource("4_sax")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_note"]
+atlas = ExtResource("4_sax")
+region = Rect2(32, 0, 16, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_walk"]
 animations = [{
@@ -24,6 +38,17 @@ animations = [{
 "loop": true,
 "name": &"walk",
 "speed": 2.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sax1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sax2")
+}],
+"loop": true,
+"name": &"sax",
+"speed": 4.0
 }]
 
 [node name="Duelist" instance=ExtResource("1_base")]
@@ -45,3 +70,18 @@ visible = false
 z_index = 18
 width = 1.0
 default_color = Color(1, 0.2, 0.2, 0.8)
+
+[node name="DashLine" type="Line2D" parent="."]
+visible = false
+show_behind_parent = true
+texture_repeat = 2
+width = 1.0
+default_color = Color(0.75, 0.75, 0.78, 0.9)
+texture = ExtResource("5_dash")
+texture_mode = 1
+
+[node name="Note" type="Sprite2D" parent="."]
+visible = false
+z_index = 18
+position = Vector2(8, 0)
+texture = SubResource("AtlasTexture_note")

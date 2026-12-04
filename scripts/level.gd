@@ -79,6 +79,10 @@ func _ready():
 		boss = boss_scene.instantiate()
 		boss.global_position = tile_position(SHOP_TILE)
 		add_child(boss)
+		# a level with a stage has a Stage marker where he starts off, see play_solo in duelist.gd
+		if has_node("Stage") and boss.has_method("play_solo"):
+			boss.position = $Stage.position
+			boss.play_solo()
 	# after the boss, the man in the rain makes it dark
 	if gloom and not dark:
 		make_gloom()

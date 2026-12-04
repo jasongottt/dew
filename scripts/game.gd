@@ -8,6 +8,7 @@ const LEVELS = [
 	"res://scenes/bar1.tscn",
 	"res://scenes/bar2.tscn",
 	"res://scenes/bar3.tscn",
+	"res://scenes/bar4.tscn",
 	"res://scenes/lvl1.tscn",
 	"res://scenes/lvl2.tscn",
 	"res://scenes/lvl3.tscn",
