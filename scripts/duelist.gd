@@ -125,7 +125,16 @@ func aim():
 	for i in all_lines.size():
 		all_lines[i].visible = true
 		all_lines[i].default_color = FOLLOW_COLOR
-		all_lines[i].points = [Vector2.ZERO, directions[i] * 1000]
+		all_lines[i].points = [Vector2.ZERO, to_local(wall_in(directions[i]))]
+
+# where a shot that way stops, so the line stops there too. it looks for what
+# his bullets hit (their collision_mask in enemyBullet.tscn): walls, not tables
+# or the gap. and not you, the line goes on past you to the wall
+func wall_in(direction):
+	var far = global_position + direction * 2000
+	var ray = PhysicsRayQueryParameters2D.create(global_position, far, 4, [player.get_rid()])
+	var hit = get_world_2d().direct_space_state.intersect_ray(ray)
+	return hit.position if hit else far
 
 # fanning the hammer every third round
 func fan():

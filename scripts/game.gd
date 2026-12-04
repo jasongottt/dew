@@ -9,9 +9,14 @@ const LEVELS = [
 	"res://scenes/bar2.tscn",
 	"res://scenes/bar3.tscn",
 	"res://scenes/bar4.tscn",
-	"res://scenes/lvl1.tscn",
-	"res://scenes/lvl2.tscn",
-	"res://scenes/lvl3.tscn",
+	"res://scenes/alley1.tscn",
+	"res://scenes/alley2.tscn",
+	"res://scenes/alley3.tscn",
+	"res://scenes/alley4.tscn",
+	"res://scenes/roof1.tscn",
+	"res://scenes/roof2.tscn",
+	"res://scenes/roof3.tscn",
+	"res://scenes/roof4.tscn",
 ]
 # how long the scroll between levels takes, and how far it scrolls.
 # 840 is one map's height (21 tiles), so the old bottom gate meets the new top gate
@@ -87,17 +92,20 @@ func level_after(path):
 
 # walking off the bottom: the old level slides up and away while the next one
 # slides up into place and the player walks down onto it, like prairie king.
+# climbing a ladder out (see climb_out in level.gd) it all goes the other way:
+# the next level's above, it comes down and you come up over its bottom edge.
 # lives here because the old level gets deleted halfway through
-func scroll_to(scene):
+func scroll_to(scene, climbing = false):
 	var tree = get_tree()
 	var old = tree.current_scene
 	var new = scene.instantiate()
 	var level_name = new.name
+	var way = -1.0 if climbing else 1.0
 
 	# nothing moves, spawns or counts down until the scroll is done
 	old.process_mode = Node.PROCESS_MODE_DISABLED
 	new.process_mode = Node.PROCESS_MODE_DISABLED
-	new.position.y = SCROLL_DISTANCE
+	new.position.y = SCROLL_DISTANCE * way
 	tree.root.add_child(new)
 
 	old.get_node("HUD").visible = false
@@ -107,7 +115,7 @@ func scroll_to(scene):
 	var old_player = old.get_node("Player")
 	var player = new.get_node("Player")
 	var start = player.position
-	player.position = old_player.position - Vector2(0, SCROLL_DISTANCE)
+	player.position = old_player.position - Vector2(0, SCROLL_DISTANCE * way)
 	old_player.visible = false
 	# the old level gets darker away from the player who's walking in, not the hidden one
 	if old.has_node("Gloom"):
@@ -120,12 +128,12 @@ func scroll_to(scene):
 	player.get_node("bottom").play("walk")
 
 	var tween = create_tween().set_parallel()
-	tween.tween_property(old, "position:y", -SCROLL_DISTANCE, SCROLL_TIME)
+	tween.tween_property(old, "position:y", -SCROLL_DISTANCE * way, SCROLL_TIME)
 	tween.tween_property(new, "position:y", 0.0, SCROLL_TIME)
 
 	var walk = create_tween()
 	var from = player.position
-	for point in new.walk_in(from, start):
+	for point in (new.climb_in(from, start) if climbing else new.walk_in(from, start)):
 		walk.tween_callback(player.get_node("top").play.bind(facing(point - from)))
 		walk.tween_property(player, "position", point, from.distance_to(point) / WALK_IN_SPEED)
 		from = point

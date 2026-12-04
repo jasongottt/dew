@@ -20,16 +20,25 @@ extends Node2D
 # this column, see shop.tscn. if a wall or the gap is in the way it doesn't come.
 # on foot he puts his crate down on this column instead, see dealer.tscn
 @export var van_column := 11
+# the way out is up the ladders on the back wall (the alley's ladder tile)
+# instead of the bottom gate. the next level's above, you come up over its bottom edge
+@export var climb_out := false
 
 const EXIT_TILES = [Vector2i(16, 19), Vector2i(17, 19), Vector2i(18, 19)]
+# the ladder up the wall in alley.png, see climb_out
+const LADDER_SOURCE = 4
+const LADDER = Vector2i(5, 3)
 # the top gate, where you walk in from the level before
 const ENTRANCE_TILES = [Vector2i(16, 1), Vector2i(17, 1), Vector2i(18, 1)]
 const SHOP_TILE = Vector2i(17, 6)
 # the left gate's column and rows, the van drives in along them
 const LEFT_GATE = 8
 const VAN_ROWS = [9, 10, 11]
-# how likely a level with the cat is to get it at all. it only comes once
-const CAT_CHANCE = 0.25
+# how likely a level with the cat is to get it at all. it only comes once,
+# and hardly ever: about one level in fifty
+const CAT_CHANCE = 0.02
+# dying puts this many seconds back on the clock
+const DEATH_TIME = 5.0
 # the cat runs between opposite gates
 const CAT_GATES = [[Vector2i(17, 1), Vector2i(17, 19)], [Vector2i(8, 10), Vector2i(26, 10)]]
 
@@ -45,6 +54,7 @@ var cat_time := 0.0
 var time_left := 0.0
 var exit_open := false
 var arrow_time := 0.0
+var arrows = []
 var frozen := false
 var boss = null
 var leaving := false
@@ -115,13 +125,20 @@ func _process(delta):
 
 	if exit_open:
 		arrow_time += delta
-		$ExitArrow.visible = fmod(arrow_time, 0.6) < 0.4
+		for arrow in arrows:
+			arrow.visible = fmod(arrow_time, 0.6) < 0.4
+		if climb_out and not leaving:
+			climb()
 
 # the border tiles are what stop the player walking out of the gates
 func open_exit():
 	exit_open = true
-	for tile in EXIT_TILES:
-		$border.erase_cell(tile)
+	arrows = [$ExitArrow]
+	if climb_out:
+		point_up_ladders()
+	else:
+		for tile in EXIT_TILES:
+			$border.erase_cell(tile)
 	if has_shop and shop_on_foot:
 		send_dealer()
 	elif has_shop:
@@ -195,6 +212,8 @@ func random_spot(away_from = null, min_distance = 0.0):
 #   accent     light, puddles and the like on top, they don't do anything
 #   blocker    stops everyone and their shots, like a wall
 #   border     covers the edges and the gates
+# the roofs have one more, gap: it's shootover for the drop between two roofs,
+# kept separate so the walls can fade into the dark going down (see make_gap)
 
 # a layer nobody can walk over but shots fly straight across.
 # the tiles' own shapes would stop bullets too, so it gets its own.
@@ -344,6 +363,20 @@ func walk_in(from, to):
 	points.append(to)
 	return points
 
+# the way you come up a ladder from the level below (see climb_out): straight up
+# over the bottom edge where the ladder is, then around anything in the way to "to".
+# that bottom edge wants a gap in its wall there, or you go straight to "to"
+func climb_in(from, to):
+	var edge = Vector2i(cell_at(to_global(from)).x, EXIT_TILES[0].y - 1)
+	var end = cell_at(to_global(to))
+	if not paths.is_in_boundsv(end) or paths.is_point_solid(end) or paths.is_point_solid(edge):
+		return [to]
+	var points = []
+	for cell in paths.get_id_path(edge, end).slice(0, -1):
+		points.append(to_local(tile_position(cell)))
+	points.append(to)
+	return points
+
 func _on_player_died():
 	Game.lives -= 1
 	# everything stops for a second so you can see what got you
@@ -361,6 +394,10 @@ func _on_player_died():
 			enemy.queue_free()
 	for bullet in get_tree().get_nodes_in_group("enemy_bullets"):
 		bullet.queue_free()
+	# and a bit goes back on the clock, so it's longer till the wave's over.
+	# not in a boss fight (the bar's his health), and not once the wave's run out
+	if time_left > 0 and not boss_scene:
+		time_left = min(time_left + DEATH_TIME, wave_time)
 	get_tree().call_group("bosses", "idle_for", 2.0)
 	$Player.position = start_spot
 	$Player.respawn()
@@ -369,3 +406,24 @@ func _on_exit_body_entered(body):
 	if exit_open and not leaving and body == $Player:
 		leaving = true
 		Game.scroll_to.call_deferred(load(Game.level_after(scene_file_path)))
+
+func ladders():
+	return $blocker.get_used_cells_by_id(LADDER_SOURCE, LADDER)
+
+# on a level you climb out of, the arrow's at the foot of each ladder, pointing up
+func point_up_ladders():
+	$ExitArrow.visible = false
+	arrows = []
+	for ladder in ladders():
+		var arrow = $ExitArrow.duplicate()
+		arrow.flip_v = true
+		arrow.position = to_local(tile_position(ladder + Vector2i.DOWN))
+		add_child(arrow)
+		arrows.append(arrow)
+
+# walk up into a ladder and you climb it
+func climb():
+	var cell = cell_at($Player.global_position)
+	if Input.is_action_pressed("w") and cell + Vector2i.UP in ladders():
+		leaving = true
+		Game.scroll_to.call_deferred(load(Game.level_after(scene_file_path)), true)

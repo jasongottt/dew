@@ -2,6 +2,8 @@
 
 This follows Prairie King's shape: a mob boss you fight twice (the Duelist), then something weird behind the mob (the Man in the Rain).
 
+The final boss changed on 2026-12-04. It's now the Kingpin on 3-4 (below), and no level uses the Man in the Rain.
+
 ## Boss levels
 
 - **Setup:** `level.gd` gets `@export var boss_scene: PackedScene`. When it's set:
@@ -54,6 +56,22 @@ A round is: dash, aim, shoot, then pause 0.6s.
   - each strike adds whiteout 0.6, which is what makes him visible.
 - **Summons:** every 10s, 2 Shadows from the edge.
 - **Below 75 HP:** 5 marks every 3s.
+
+## The Kingpin
+
+`kingpin.tscn`, on 3-4 (`roof4.tscn`), his penthouse roof terrace. You climb up to it from 3-3.
+
+- **40 HP.** He takes cover at the level's `Cover` markers: his desk first, then a hedge on each side.
+- **Down behind his cover** he's off the layer your bullets hit, so they fly over his head. Only his hat shows.
+- **Coming up:** every 1.2–2s he comes up and goes red for 0.5s while he aims, like the gunsel. Then he fires and stays up 0.4s. He can be hit the whole time he's up. Each time he fires:
+  - normally a burst of 3 at you, 0.12s apart, at speed 260;
+  - every third time, a fan of 7 from −40° to +40°.
+
+  His desk and hedges are shootover, so his shots go over them.
+- **Bodyguards:** they come in the gates one at a time, 0.8s apart, from the `bodyguards` list (enforcers, a goon, a gunsel, a tommy-gunner). The first lot is 3, then 4, then 5 every time after.
+- **When a lot is all down:** he gets up and runs at 150 to the cover furthest from you, and you can hit him on the way. Then the next lot comes.
+- **When you die:** the bodyguards are cleared, and the same lot comes again. When he dies, his bodyguards go with him.
+- **Fog:** he stays down. **Flare:** he aims at it.
 
 ## Structure
 

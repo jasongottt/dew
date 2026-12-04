@@ -78,6 +78,7 @@ func _physics_process(delta):
 	else:
 		velocity = motion * current_speed()
 	move_and_slide()
+	slip_into_gaps(motion, delta)
 	if $Timer.is_stopped() and not shopping:
 		if Input.is_action_pressed("up") and Input.is_action_pressed("right"):
 			bullet_rotation = 315
@@ -131,6 +132,23 @@ func current_speed():
 	if has_effect("trench_coat"):
 		speed *= 0.8
 	return speed
+
+# walking straight at a one-tile way through (a ladder over the drop, a gate)
+# a few pixels off-line, you slide over into it instead of stopping dead at
+# its edge. you're 34px across and it's 40, so it's easy to miss
+const SLIP = 14
+func slip_into_gaps(motion, delta):
+	if motion == Vector2.ZERO or (motion.x != 0 and motion.y != 0):
+		return
+	var step = motion * current_speed() * delta
+	if not test_move(global_transform, step):
+		return
+	var side = Vector2(abs(motion.y), abs(motion.x))
+	for d in range(1, SLIP + 1):
+		for way in [side, -side]:
+			if not test_move(global_transform.translated(way * d), step):
+				move_and_collide(way * min(d, current_speed() * delta))
+				return
 
 func fire_delay():
 	return shoot_delay - 0.05 * Game.gun
