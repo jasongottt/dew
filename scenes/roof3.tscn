@@ -1,15 +1,15 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://b6sxwx4v7mwrs"]
 
-[ext_resource type="Script" path="res://scripts/level.gd" id="1_fdml5"]
-[ext_resource type="Script" path="res://scripts/enemy_spawner.gd" id="2_sdk70"]
-[ext_resource type="PackedScene" path="res://scenes/basicEnemy.tscn" id="3_kyitg"]
+[ext_resource type="Script" uid="uid://d3ycfkbpj8fsq" path="res://scripts/level.gd" id="1_fdml5"]
+[ext_resource type="Script" uid="uid://o7bl8ntt8g6w" path="res://scripts/enemy_spawner.gd" id="2_sdk70"]
+[ext_resource type="PackedScene" uid="uid://77l214eqov24" path="res://scenes/basicEnemy.tscn" id="3_kyitg"]
 [ext_resource type="PackedScene" path="res://scenes/runner.tscn" id="4_4hyey"]
 [ext_resource type="PackedScene" path="res://scenes/gunsel.tscn" id="5_hy7xb"]
 [ext_resource type="PackedScene" path="res://scenes/crow.tscn" id="6_f2n4l"]
-[ext_resource type="Texture2D" path="res://sprites/sheet.png" id="7_c65bl"]
-[ext_resource type="TileSet" path="res://sprites/tileset.tres" id="8_tls82"]
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="9_s70ib"]
-[ext_resource type="Texture2D" path="res://sprites/arrow.png" id="10_xrw80"]
+[ext_resource type="Texture2D" uid="uid://cqishclvgf6n3" path="res://sprites/sheet.png" id="7_c65bl"]
+[ext_resource type="TileSet" uid="uid://bl3pftf0awvm1" path="res://sprites/tileset.tres" id="8_tls82"]
+[ext_resource type="PackedScene" uid="uid://c60cwg7gb4nr1" path="res://scenes/player.tscn" id="9_s70ib"]
+[ext_resource type="Texture2D" uid="uid://cmqvvmlj0mc88" path="res://sprites/arrow.png" id="10_xrw80"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="11_u48xh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
@@ -50,7 +50,6 @@ tile_set = ExtResource("8_tls82")
 use_parent_material = true
 position = Vector2(104, 32)
 scale = Vector2(2.5, 2.5)
-tile_map_data = PackedByteArray("AAAOAA4A//////////8WAAwA//////////8NAAYA//////////8WAAYA//////////8=")
 tile_set = ExtResource("8_tls82")
 collision_enabled = false
 

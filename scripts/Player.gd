@@ -3,12 +3,15 @@ extends CharacterBody2D
 signal died
 
 @export var movespeed = 200
-# seconds between shots, before gun upgrades
-@export var shoot_delay = 0.35
 # how long the muzzle flash shows for each shot
 @export var muzzle_flash_time = 0.05
 
 var bullet = preload("res://scenes/bullett.tscn")
+const Guns = preload("res://scripts/guns.gd")
+# your frames holding each gun, a row each (see guns.gd)
+const GUN_FRAMES = preload("res://sprites/player_guns.png")
+# the extra damage on every shot while you've got hollow points
+const HOLLOW_POINTS = 2
 var bullet_rotation = 0
 var invincible = false
 var flash_left = 0.0
@@ -17,8 +20,12 @@ var effects = {}
 var whiteout = 0.0
 # standing at the van's door, Space and the arrows are for buying (see shop.gd)
 var shopping = false
+# your own frames with the revolver, from sheet.png
+var own_frames: SpriteFrames
 
 func _ready():
+	own_frames = $top.sprite_frames
+	show_gun()
 	# the gap between roofs is on layer 4, so you can't walk off the edge
 	set_collision_mask_value(4, true)
 	
@@ -106,14 +113,19 @@ func _physics_process(delta):
 
 func shoot():
 	$Timer.start(fire_delay())
-	var angles = [bullet_rotation]
-	if has_effect("sawed_off"):
-		angles = [bullet_rotation - 30, bullet_rotation - 15, bullet_rotation, bullet_rotation + 15, bullet_rotation + 30]
-	for angle in angles:
+	var gun = Guns.stats(Game.gun)
+	var damage = gun.damage
+	if has_effect("hollow_points"):
+		damage += HOLLOW_POINTS
+	for angle in gun.angles:
 		var bullet_instance = bullet.instantiate()
 		bullet_instance.position = get_global_position()
-		bullet_instance.rotation_degrees = angle
-		bullet_instance.damage = 1 + Game.ammo
+		bullet_instance.rotation_degrees = bullet_rotation + angle + randf_range(-gun.wander, gun.wander)
+		bullet_instance.damage = damage
+		bullet_instance.SPEED = gun.speed
+		bullet_instance.reach = gun.reach
+		bullet_instance.pierce = gun.pierce
+		bullet_instance.bounce = gun.bounce
 		get_parent().call_deferred("add_child",bullet_instance)
 
 	# flash at the end of the gun, it lights things up on dark levels
@@ -126,7 +138,7 @@ func has_effect(effect):
 	return effects.has(effect)
 
 func current_speed():
-	var speed = movespeed * (1 + 0.2 * Game.boots)
+	var speed = movespeed
 	if has_effect("coffee"):
 		speed *= 1.5
 	if has_effect("trench_coat"):
@@ -151,7 +163,22 @@ func slip_into_gaps(motion, delta):
 				return
 
 func fire_delay():
-	return shoot_delay - 0.05 * Game.gun
+	return Guns.stats(Game.gun).delay
+
+# your frames holding the gun you've got. the revolver and the ricochet use your own
+func show_gun():
+	var row = Guns.stats(Game.gun).row
+	if row == -1:
+		$top.sprite_frames = own_frames
+		return
+	var frames = own_frames.duplicate()
+	for animation in frames.get_animation_names():
+		for i in frames.get_frame_count(animation):
+			var frame = frames.get_frame_texture(animation, i).duplicate()
+			frame.atlas = GUN_FRAMES
+			frame.region.position.y = row * 16
+			frames.set_frame(animation, i, frame)
+	$top.sprite_frames = frames
 
 # coins and lives are used right away, anything else goes in the held slot,
 # or gets used straight away if the slot is already full

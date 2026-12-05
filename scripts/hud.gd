@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const Guns = preload("res://scripts/guns.gd")
+
 func _process(_delta):
 	var level = get_parent()
 	var player = level.get_node("Player")
@@ -25,6 +27,8 @@ func _process(_delta):
 		$Item/Icon.texture = null
 	else:
 		$Item/Icon.texture = load("res://sprites/items/%s.png" % Game.held_item)
+	# the gun you've got, under your coins
+	$Gun.texture = Guns.icon(Game.gun)
 
 	if Input.is_action_just_pressed("pause") and not level.frozen:
 		get_tree().paused = not get_tree().paused

@@ -38,7 +38,7 @@ const DROPS = {
 	"coin5": 8,
 	"life": 2,
 	"coffee": 5,
-	"sawed_off": 5,
+	"hollow_points": 5,
 	"flashbulb": 4,
 	"fog": 4,
 	"flare": 4,
@@ -52,9 +52,8 @@ const DROPS = {
 var lives = START_LIVES
 var coins = 0
 var held_item = ""
-var boots = 0
-var gun = 0
-var ammo = 0
+# the gun you're carrying, see guns.gd. you keep it when you die
+var gun = "revolver"
 
 var filter = preload("res://scenes/noir_filter.tscn").instantiate()
 var outlines = ENEMY_OUTLINES
@@ -62,7 +61,7 @@ var outlines = ENEMY_OUTLINES
 func _ready():
 	filter.visible = NOIR_FILTER
 	add_child(filter)
-	# testing shortcuts (F1 to F7, F9), see debug_keys.gd. only when run from the editor
+	# testing shortcuts (F1 to F7, F9, F10), see debug_keys.gd. only when run from the editor
 	if OS.is_debug_build():
 		add_child(preload("res://scripts/debug_keys.gd").new())
 
@@ -70,9 +69,7 @@ func reset():
 	lives = START_LIVES
 	coins = 0
 	held_item = ""
-	boots = 0
-	gun = 0
-	ammo = 0
+	gun = "revolver"
 
 func game_over():
 	get_tree().change_scene_to_file.call_deferred("res://scenes/game_over.tscn")

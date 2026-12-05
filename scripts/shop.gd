@@ -2,18 +2,9 @@ extends Node2D
 
 # the arms dealer's van. once the level's cleared it drives in the left gate
 # and parks (the level says where, see van_column in level.gd). walk up to the
-# side door and press Space, left and right pick, Space buys. it stays till you leave
-
-# upgrades have to be bought in order, one tier at a time
-const UPGRADES = {
-	"boots": [8, 20],
-	"gun": [10, 20, 30],
-	"ammo": [15, 30, 45],
-}
-const EXTRAS = {
-	"life": 10,
-	"trench_coat": 10,
-}
+# side door and press Space, left and right pick, Space buys. it stays till you leave.
+# it sells guns, two you haven't got. buying one swaps it for yours (see guns.gd)
+const Guns = preload("res://scripts/guns.gd")
 
 @export var top_speed := 300.0
 # how fast it slows down to park, and speeds up again if you were in the way
@@ -31,6 +22,8 @@ var at_door := false
 var player: Node2D
 var offers = []
 var picked := 0
+# the slots you've bought from this visit
+var sold = []
 
 func _ready():
 	player = get_parent().get_node("Player")
@@ -100,40 +93,38 @@ func player_box():
 	return Rect2(player.global_position - Vector2(18, 18), Vector2(36, 38))
 
 func slots():
-	return [$Front/Menu/Item1, $Front/Menu/Item2, $Front/Menu/Item3]
+	return [$Front/Menu/Item1, $Front/Menu/Item2]
 
+# two different guns, never the revolver or the one you've got. picked once,
+# when it turns up
 func show_offers():
-	offers = [offer("boots", "life"), offer("gun", "trench_coat"), offer("ammo", "life")]
+	var guns = Guns.ORDER.filter(func(gun): return gun != "revolver" and gun != Game.gun)
+	guns.shuffle()
+	offers = guns.slice(0, 2)
 	var items = slots()
 	for i in items.size():
-		items[i].get_node("Sprite2D").texture = load("res://sprites/items/%s.png" % offers[i])
+		items[i].get_node("Sprite2D").texture = Guns.icon(offers[i])
 		items[i].get_node("Price").text = str(price(offers[i]))
 
-# once an upgrade is maxed out its slot sells something else
-func offer(upgrade, fallback):
-	if Game.get(upgrade) < UPGRADES[upgrade].size():
-		return upgrade
-	return fallback
+func price(gun):
+	return Guns.stats(gun).price
 
-func price(item):
-	if item in EXTRAS:
-		return EXTRAS[item]
-	return UPGRADES[item][Game.get(item)]
-
-# as many things as you can pay for. the price flashes if you can't
+# the gun's yours straight away and that slot's sold. the price flashes if you
+# can't pay
 func buy():
-	var item = offers[picked]
-	if Game.coins < price(item):
-		var label = slots()[picked].get_node("Price")
+	if picked in sold:
+		return
+	var gun = offers[picked]
+	var label = slots()[picked].get_node("Price")
+	if Game.coins < price(gun):
 		label.modulate = Color(1, 0.3, 0.3)
 		create_tween().tween_property(label, "modulate", Color(1, 1, 1), 0.4)
 		return
-	Game.coins -= price(item)
-	if item in EXTRAS:
-		player.pick_up(item)
-	else:
-		Game.set(item, Game.get(item) + 1)
-	show_offers()
+	Game.coins -= price(gun)
+	Game.gun = gun
+	player.show_gun()
+	sold.append(picked)
+	label.text = "SOLD"
 
 func _on_door_body_entered(body):
 	if body == player:

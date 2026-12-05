@@ -3,7 +3,8 @@ extends Node
 # seconds each timed power-up lasts
 const DURATIONS = {
 	"coffee": 15.0,
-	"sawed_off": 12.0,
+	# +2 damage on every shot, whatever gun you've got
+	"hollow_points": 12.0,
 	"flashbulb": 3.0,
 	"fog": 6.0,
 	"whiskey": 5.0,

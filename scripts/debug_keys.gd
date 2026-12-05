@@ -10,8 +10,10 @@ extends CanvasLayer
 #   F6  invincible on/off
 #   F7  noir filter on/off (works on the title screen too)
 #   F9  enemy outlines on/off (F8 is godot's stop button)
+#   F10 next gun
 
-const POWERUPS = ["coffee", "sawed_off", "flashbulb", "fog", "flare", "trench_coat", "whiskey", "lucky_coin", "ghost", "lightning"]
+const Guns = preload("res://scripts/guns.gd")
+const POWERUPS = ["coffee", "hollow_points", "flashbulb", "fog", "flare", "trench_coat", "whiskey", "lucky_coin", "ghost", "lightning"]
 const MESSAGE_TIME = 1.5
 
 var invincible := false
@@ -76,6 +78,10 @@ func _unhandled_key_input(event):
 			invincible = not invincible
 			if not invincible:
 				level.get_node("Player").invincible = false
+		KEY_F10:
+			Game.gun = Guns.ORDER[(Guns.ORDER.find(Game.gun) + 1) % Guns.ORDER.size()]
+			level.get_node("Player").show_gun()
+			say(Game.gun)
 
 # the level you're playing, or null on the title, game over, or mid-scroll
 func current_level():
