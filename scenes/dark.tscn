@@ -19,9 +19,9 @@ uniform float pixel = 2.5;
 uniform float flash = 0.0;
 // the lights, dark.gd fills these in every frame. the color's alpha is how bright
 uniform int light_count = 0;
-uniform vec2 light_spots[32];
-uniform float light_reach[32];
-uniform vec4 light_colors[32];
+uniform vec2 light_spots[64];
+uniform float light_reach[64];
+uniform vec4 light_colors[64];
 
 varying vec2 spot;
 

@@ -6,7 +6,7 @@ extends ColorRect
 # switched off. keeps going while the level's paused or scrolling, like the gloom
 
 # the shader has room for this many lights at once
-const MOST_LIGHTS = 32
+const MOST_LIGHTS = 64
 
 # whose flashbulb (and lightning) lights everything up
 var player: Node2D
@@ -17,7 +17,10 @@ func _process(_delta):
 	var colors = PackedColorArray()
 	var to_here = get_global_transform().affine_inverse()
 	# from every level, so mid-scroll you light up both
-	for light in get_tree().root.find_children("*", "PointLight2D", true, false):
+	var lights = get_tree().root.find_children("*", "PointLight2D", true, false)
+	# your shots' lights last, so lots of them never put out anything else's
+	lights = lights.filter(func(l): return not l.is_in_group("shot_lights")) + lights.filter(func(l): return l.is_in_group("shot_lights"))
+	for light in lights:
 		light.enabled = false
 		if not light.is_visible_in_tree() or light.texture == null or spots.size() == MOST_LIGHTS:
 			continue

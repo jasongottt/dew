@@ -9,6 +9,10 @@ var pierce = false
 var bounce = false
 var travelled = 0.0
 
+func _ready():
+	# lights up round it on dark levels
+	$PointLight2D.visible = get_parent().get("dark") == true
+
 func _process(delta):
 	$Sprite2D.rotation = -rotation
 	var motion = Vector2(cos(self.rotation), sin(self.rotation)) * SPEED

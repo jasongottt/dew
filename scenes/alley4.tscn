@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://c60cwg7gb4nr1" path="res://scenes/player.tscn" id="6_uk21p"]
 [ext_resource type="Texture2D" uid="uid://cmqvvmlj0mc88" path="res://sprites/arrow.png" id="7_4jfaj"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="8_wj62o"]
+[ext_resource type="Texture2D" uid="uid://cjt8nslnir1g6" path="res://sprites/light.webp" id="9_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(120, 20)
@@ -15,6 +16,7 @@ size = Vector2(120, 20)
 [node name="alley4" type="Node2D" unique_id=85038059]
 script = ExtResource("1_h1atp")
 has_shop = true
+dark = true
 black_cat = true
 boss_scene = ExtResource("2_ik0t0")
 climb_out = true
@@ -90,6 +92,33 @@ scale = Vector2(2.5, 2.5)
 texture = ExtResource("7_4jfaj")
 
 [node name="HUD" parent="." unique_id=577210846 instance=ExtResource("8_wj62o")]
+
+[node name="Window" type="PointLight2D" parent="." unique_id=1484906839]
+position = Vector2(684, 160)
+color = Color(1, 0.8, 0.55, 1)
+energy = 0.8
+texture = ExtResource("9_light")
+texture_scale = 0.625
+
+[node name="Window2" type="PointLight2D" parent="." unique_id=2131538273]
+position = Vector2(924, 160)
+color = Color(1, 0.8, 0.55, 1)
+energy = 0.8
+texture = ExtResource("9_light")
+texture_scale = 0.625
+
+[node name="Fire" type="PointLight2D" parent="." unique_id=1257975578]
+position = Vector2(924, 324)
+color = Color(1, 0.55, 0.25, 1)
+texture = ExtResource("9_light")
+texture_scale = 0.859375
+
+[node name="DoorLamp" type="PointLight2D" parent="." unique_id=241397873]
+position = Vector2(924, 756)
+color = Color(1, 0.8, 0.55, 1)
+energy = 0.8
+texture = ExtResource("9_light")
+texture_scale = 0.4
 
 [connection signal="body_entered" from="Exit" to="." method="_on_exit_body_entered"]
 [connection signal="died" from="Player" to="." method="_on_player_died"]

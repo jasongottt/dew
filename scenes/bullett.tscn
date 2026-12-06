@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cqishclvgf6n3" path="res://sprites/sheet.png" id="1_g302b"]
 [ext_resource type="Script" uid="uid://b6oii1xu07hcj" path="res://scripts/bullett.gd" id="1_kw6ou"]
+[ext_resource type="Texture2D" uid="uid://cjt8nslnir1g6" path="res://sprites/light.webp" id="2_light"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_io82o"]
 size = Vector2(12, 12)
@@ -19,5 +20,11 @@ scale = Vector2(2.5, 2.5)
 texture = ExtResource("1_g302b")
 region_enabled = true
 region_rect = Rect2(6, 21, 4, 4)
+
+[node name="PointLight2D" type="PointLight2D" parent="." groups=["shot_lights"]]
+visible = false
+color = Color(1, 0.95, 0.8, 1)
+texture = ExtResource("2_light")
+texture_scale = 0.3
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

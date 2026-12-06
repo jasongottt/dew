@@ -28,6 +28,9 @@ var sold = []
 func _ready():
 	player = get_parent().get_node("Player")
 	speed = top_speed
+	# its headlights and the lamp at the door, on dark levels
+	$Headlights.visible = get_parent().get("dark") == true
+	$DoorLight.visible = $Headlights.visible
 	$Curtain.global_position = Vector2(gate_x - $Curtain.size.x, global_position.y - $Curtain.size.y / 2)
 	show_offers()
 

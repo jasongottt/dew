@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/shop.gd" id="1_shop"]
 [ext_resource type="Texture2D" path="res://sprites/van.png" id="2_van"]
 [ext_resource type="Texture2D" path="res://sprites/dealer.png" id="3_dealer"]
+[ext_resource type="Texture2D" uid="uid://cjt8nslnir1g6" path="res://sprites/light.webp" id="4_light"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_drive1"]
 atlas = ExtResource("2_van")
@@ -91,6 +92,21 @@ collision_mask = 0
 position = Vector2(0, 3)
 shape = SubResource("RectangleShape2D_body")
 disabled = true
+
+[node name="Headlights" type="PointLight2D" parent="."]
+visible = false
+position = Vector2(110, 12)
+color = Color(1, 0.95, 0.8, 1)
+energy = 1.2
+texture = ExtResource("4_light")
+texture_scale = 0.9
+
+[node name="DoorLight" type="PointLight2D" parent="."]
+visible = false
+position = Vector2(-14, 24)
+color = Color(1, 0.8, 0.55, 1)
+texture = ExtResource("4_light")
+texture_scale = 0.75
 
 [node name="Door" type="Area2D" parent="."]
 collision_layer = 0

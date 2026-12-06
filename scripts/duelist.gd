@@ -38,6 +38,10 @@ var note_time := 0.0
 func _ready():
 	super()
 	pick_spot()
+	# in the dark his lines go over it, like his shots do, so you can still see them
+	if get_parent().get("dark") == true:
+		for line in [$Line1, $Line2, $DashLine]:
+			line.z_index = 31
 
 func _physics_process(delta):
 	if player == null or frozen():
