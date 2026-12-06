@@ -32,7 +32,7 @@ const GUNS = {
 	"ricochet": {"price": 12, "bounce": true},
 	"sawed_off": {"price": 15, "delay": 0.6, "angles": [-30, -15, 0, 15, 30], "reach": 160.0, "row": 1},
 	"tommy_gun": {"price": 20, "delay": 0.1, "wander": 8.0, "row": 2},
-	"rifle": {"price": 25, "damage": 4, "delay": 0.9, "speed": 900.0, "pierce": true, "row": 3},
+	"rifle": {"price": 25, "damage": 6, "delay": 0.5, "speed": 900.0, "pierce": true, "row": 3},
 }
 # the order F10 goes through them in
 const ORDER = ["revolver", "akimbo", "ricochet", "sawed_off", "tommy_gun", "rifle"]

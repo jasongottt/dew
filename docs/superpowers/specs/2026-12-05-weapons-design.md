@@ -19,7 +19,7 @@ Every gun fires your round white shot (`bullett.tscn`). Damage is per shot or pe
 | Ricochet | 12 | 1 | 0.35s | 1, bounces off the first wall it hits |
 | Sawed-off | 15 | 1 per pellet | 0.6s | 5 pellets at −30°, −15°, 0°, 15°, 30° |
 | Tommy gun | 20 | 1 | 0.1s | 1, turned a random amount up to 8° either way |
-| Scoped rifle | 25 | 4 | 0.9s | 1, goes through every enemy in its line |
+| Scoped rifle | 25 | 6 | 0.5s | 1, goes through every enemy in its line |
 
 - **Shot speed:** 350, like now, except the rifle at 900.
 - **Akimbo:** the back shot goes the opposite way to where you aim, diagonals included.
@@ -29,7 +29,7 @@ Every gun fires your round white shot (`bullett.tscn`). Damage is per shot or pe
   - it can't hit you;
   - it bounces only off what stops shots now (walls, blockers), not off shootover or the gap, which it flies over as before.
 - **Sawed-off:** each pellet is gone after 160 (4 tiles).
-- **Rifle:** 4 damage to each enemy it passes through, and it stops at the first wall.
+- **Rifle:** 6 damage to each enemy it passes through, and it stops at the first wall. It was 4 every 0.9s at first, but the user found it weak after playing (2026-12-05). 4 already killed everything but the stiff, so the long wait between shots was the problem.
 
 ## Hollow points
 
@@ -37,7 +37,7 @@ The sawed-off power-up becomes **hollow points**:
 - it has the same drop weight (5);
 - it lasts 12s;
 - every shot or pellet does +2 damage, whatever gun you hold;
-- with the rifle, that's 6 to each enemy in the line.
+- with the rifle, that's 8 to each enemy in the line.
 
 Its icon is the three rounds, `ammo.png`, renamed to `hollow_points.png`.
 
@@ -115,7 +115,7 @@ Headless test scripts, one check each:
 
 - **Each gun:** shot count and directions (akimbo's back shot on a diagonal too), damage, fire delay, and the shot speed.
 - **Sawed-off:** pellets are gone after 160.
-- **Rifle:** it goes through a line of three enforcers and does 4 to each, then stops at a wall.
+- **Rifle:** it goes through a line of three enforcers and does 6 to each, then stops at a wall.
 - **Ricochet:**
   - it bounces once off a side wall and once off a top wall, the right way;
   - the second wall stops it;
