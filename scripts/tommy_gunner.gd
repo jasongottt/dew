@@ -1,7 +1,8 @@
 extends "res://scripts/basic_enemy.gd"
 
 const EVERY = 3.0
-const SHAKE_TIME = 0.4
+# flashes red for this long before the burst
+const WARN_TIME = 0.4
 const BURST = 3
 const GAP = 0.12
 const SPREAD = 10.0
@@ -18,15 +19,14 @@ func _physics_process(delta):
 	if lost():
 		timer = EVERY
 		burst_left = 0
-		$AnimatedSprite2D.position = Vector2.ZERO
+		stop_warning()
 		return
 
 	timer -= delta
-	# shakes just before the burst
-	if timer < SHAKE_TIME:
-		$AnimatedSprite2D.position = Vector2(randf_range(-1, 1), randf_range(-1, 1))
+	if timer < WARN_TIME:
+		warn(WARN_TIME - timer)
 	if timer <= 0:
-		$AnimatedSprite2D.position = Vector2.ZERO
+		stop_warning()
 		timer = EVERY
 		burst_left = BURST
 		gap = 0.0

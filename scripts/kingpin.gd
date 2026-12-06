@@ -18,9 +18,8 @@ const SEND_GAP = 0.8
 const INTRO_TIME = 1.5
 # he stays down somewhere between these, then comes up
 const DOWN_TIME = [1.2, 2.0]
-# up and red, taking aim (you can hit him from now), then the burst
+# up and flashing red, taking aim (you can hit him from now), then the burst
 const AIM_TIME = 0.5
-const AIM_COLOR = Color(2, 0.4, 0.4)
 const SHOTS = 3
 const SHOT_GAP = 0.12
 const SHOT_SPEED = 260.0
@@ -96,8 +95,9 @@ func _physics_process(delta):
 				duck()
 				return
 			aim_direction = global_position.direction_to(target())
+			warn(AIM_TIME - timer)
 			if timer <= 0:
-				$AnimatedSprite2D.self_modulate = Color(1, 1, 1)
+				stop_warning()
 				rounds += 1
 				if rounds % 3 == 0:
 					fan()
@@ -126,12 +126,12 @@ func duck():
 	$AnimatedSprite2D.play("down")
 	set_collision_layer_value(2, false)
 
-# up over it and taking aim, red like the gunsel
+# up over it and taking aim, flashing red like everyone else
 func aim():
 	state = "aim"
 	timer = AIM_TIME
 	aim_direction = global_position.direction_to(target())
-	$AnimatedSprite2D.self_modulate = AIM_COLOR
+	warn(0.0)
 	$AnimatedSprite2D.play("up")
 	set_collision_layer_value(2, true)
 

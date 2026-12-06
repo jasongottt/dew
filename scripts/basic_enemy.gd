@@ -126,6 +126,19 @@ func shove(direction):
 	target_position = global_position + direction * step_distance
 	moving = true
 
+# everyone who shoots flashes red just before they do, the same way. on and
+# off this often, starting on
+const WARN_RED = Color(2, 0.4, 0.4)
+const WARN_BLINK = 0.1
+
+# call it every frame while they're about to shoot, with how long they've been at it
+func warn(warned_for):
+	var on = int(warned_for / WARN_BLINK) % 2 == 0
+	$AnimatedSprite2D.self_modulate = WARN_RED if on else Color(1, 1, 1)
+
+func stop_warning():
+	$AnimatedSprite2D.self_modulate = Color(1, 1, 1)
+
 func fire(direction, speed = 160.0, offset = 0.0):
 	var bullet = bullet_scene.instantiate()
 	bullet.direction = direction

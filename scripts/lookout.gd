@@ -34,11 +34,15 @@ func _physics_process(delta):
 
 	if lost():
 		timer = EVERY
-		$AnimatedSprite2D.self_modulate = Color(1, 1, 1)
+		stop_warning()
 		return
 
 	timer -= delta
-	$AnimatedSprite2D.self_modulate = Color(3, 3, 3) if timer < FLASH_TIME else Color(1, 1, 1)
+	# flashes red before he fires, like everyone else
+	if timer < FLASH_TIME:
+		warn(FLASH_TIME - timer)
+	else:
+		stop_warning()
 	if timer <= 0:
 		for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 			fire(direction)

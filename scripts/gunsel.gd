@@ -19,6 +19,7 @@ func _physics_process(delta):
 			stop_aiming()
 		else:
 			aim_time -= delta
+			warn(AIM_TIME - aim_time)
 			if aim_time <= 0:
 				stop_aiming()
 				fire(aim_direction)
@@ -31,12 +32,12 @@ func _physics_process(delta):
 		if abs(angle_difference(angle, line)) < deg_to_rad(LINE_UP):
 			aim_direction = Vector2.RIGHT.rotated(line)
 			aim_time = AIM_TIME
-			# red while he's aiming
-			$AnimatedSprite2D.self_modulate = Color(2, 0.4, 0.4)
+			# flashing red while he's aiming
+			warn(0.0)
 			return
 
 	super(delta)
 
 func stop_aiming():
 	aim_time = 0
-	$AnimatedSprite2D.self_modulate = Color(1, 1, 1)
+	stop_warning()
