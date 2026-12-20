@@ -20,15 +20,12 @@ extends Node2D
 # this column, see shop.tscn. if a wall or the gap is in the way it doesn't come.
 # on foot he puts his crate down on this column instead, see dealer.tscn
 @export var van_column := 11
-# the way out is up the ladders on the back wall (the alley's ladder tile)
-# instead of the bottom gate. the next level's above, you come up over its bottom edge
+# the way out is up the ladder in the top gate instead of out the bottom gate.
+# the next level's above, you come up its bottom gate
 @export var climb_out := false
 
 const EXIT_TILES = [Vector2i(16, 19), Vector2i(17, 19), Vector2i(18, 19)]
-# the ladder up the wall in alley.png, see climb_out
-const LADDER_SOURCE = 4
-const LADDER = Vector2i(5, 3)
-# the top gate, where you walk in from the level before
+# the top gate, where you walk in from the level before (or climb out, see climb_out)
 const ENTRANCE_TILES = [Vector2i(16, 1), Vector2i(17, 1), Vector2i(18, 1)]
 const SHOP_TILE = Vector2i(17, 6)
 # the left gate's column and rows, the van drives in along them
@@ -135,7 +132,9 @@ func open_exit():
 	exit_open = true
 	arrows = [$ExitArrow]
 	if climb_out:
-		point_up_ladders()
+		for tile in ENTRANCE_TILES:
+			$border.erase_cell(tile)
+		point_up()
 	else:
 		for tile in EXIT_TILES:
 			$border.erase_cell(tile)
@@ -363,9 +362,8 @@ func walk_in(from, to):
 	points.append(to)
 	return points
 
-# the way you come up a ladder from the level below (see climb_out): straight up
-# over the bottom edge where the ladder is, then around anything in the way to "to".
-# that bottom edge wants a gap in its wall there, or you go straight to "to"
+# the way you come up the ladder from the level below (see climb_out): straight up
+# through the bottom gate, then around anything in the way to "to"
 func climb_in(from, to):
 	var edge = Vector2i(cell_at(to_global(from)).x, EXIT_TILES[0].y - 1)
 	var end = cell_at(to_global(to))
@@ -407,23 +405,13 @@ func _on_exit_body_entered(body):
 		leaving = true
 		Game.scroll_to.call_deferred(load(Game.level_after(scene_file_path)))
 
-func ladders():
-	return $blocker.get_used_cells_by_id(LADDER_SOURCE, LADDER)
+# on a level you climb out of, the arrow's at the foot of the top gate, pointing up
+func point_up():
+	$ExitArrow.flip_v = true
+	$ExitArrow.position = to_local(tile_position(ENTRANCE_TILES[1] + Vector2i.DOWN * 2))
 
-# on a level you climb out of, the arrow's at the foot of each ladder, pointing up
-func point_up_ladders():
-	$ExitArrow.visible = false
-	arrows = []
-	for ladder in ladders():
-		var arrow = $ExitArrow.duplicate()
-		arrow.flip_v = true
-		arrow.position = to_local(tile_position(ladder + Vector2i.DOWN))
-		add_child(arrow)
-		arrows.append(arrow)
-
-# walk up into a ladder and you climb it
+# walk up into the top gate and you climb out
 func climb():
-	var cell = cell_at($Player.global_position)
-	if Input.is_action_pressed("w") and cell + Vector2i.UP in ladders():
+	if cell_at($Player.global_position) in ENTRANCE_TILES:
 		leaving = true
 		Game.scroll_to.call_deferred(load(Game.level_after(scene_file_path)), true)

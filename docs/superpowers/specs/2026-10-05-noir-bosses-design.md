@@ -61,17 +61,27 @@ A round is: dash, aim, shoot, then pause 0.6s.
 
 `kingpin.tscn`, on 3-4 (`roof4.tscn`), his penthouse roof terrace. You climb up to it from 3-3.
 
-- **40 HP.** He takes cover at the level's `Cover` markers: his desk first, then a hedge on each side.
-- **Down behind his cover** he's off the layer your bullets hit, so they fly over his head. Only his hat shows.
-- **Coming up:** every 1.2–2s he comes up and goes red for 0.5s while he aims, like the gunsel. Then he fires and stays up 0.4s. He can be hit the whole time he's up. Each time he fires:
-  - normally a burst of 3 at you, 0.12s apart, at speed 260;
-  - every third time, a fan of 7 from −40° to +40°.
+Reworked on 2026-12-09. The first version hid behind cover while waves of bodyguards came in, so it played like a normal level. Now he's the fight.
 
-  His desk and hedges are shootover, so his shots go over them.
-- **Bodyguards:** they come in the gates one at a time, 0.8s apart, from the `bodyguards` list (enforcers, a goon, a gunsel, a tommy-gunner). The first lot is 3, then 4, then 5 every time after.
-- **When a lot is all down:** he gets up and runs at 150 to the cover furthest from you, and you can hit him on the way. Then the next lot comes.
-- **When you die:** the bodyguards are cleared, and the same lot comes again. When he dies, his bodyguards go with him.
-- **Fog:** he stays down. **Flare:** he aims at it.
+- **60 HP, always hittable.** He never ducks. He starts behind his desk, the level's `Cover/Desk` marker.
+- **Everything he does, he flashes red for first,** like everyone else:
+  - **Burst:** red 0.5s, then 3 shots at you, 0.12s apart, speed 260.
+  - **Spray:** red 0.7s, then the tommy gun sweeps 13 shots across 100° centred on you, over 0.8s, speed 240. Close up you can step out of the arc; far off, the gaps between shots are wide enough to slip through.
+  - **Dynamite** (`dynamite.tscn`): red 0.4s, then he throws a stick where you are. A dotted red ring marks its reach (50) from the moment he throws it. It flies for 0.6s, sits lit and flashing for 1s, then goes off: it hits you, and kills any of his bodyguards, inside the ring.
+- **Three stages,** by health:
+
+| | Behind the desk (60–40) | Out from behind it (39–20) | The end (19–0) |
+|---|---|---|---|
+| Where | Paces 40 either side of the desk, at 80 | Walks at 120 between 7 spots on the terrace, at least 160 from you | Same, at 160 |
+| Round and round | burst, burst, spray | dynamite, burst, spray, dynamite, burst | spray, dynamite, burst, dynamite |
+| Pause after each | 0.8s | 0.6s | 0.35s |
+| Extra | | | The spray goes there and back (26 shots). Two sticks per throw, the second 100 off the first, each with 6 shrapnel at speed 170. |
+
+- **Into the second stage:** he vaults the desk (lands 80 below his spot) and whistles up 2 bodyguards from the `bodyguards` list. They come in the gates one at a time, 0.8s apart. These are the only bodyguards in the fight.
+- **Cover:** the desk and the planters are shootover, so shots go over them both ways. The two chimneys stop his shots.
+- **When you die:** his bodyguards and dynamite are cleared (dynamite's in the `enemy_bullets` group). He keeps his health and stage, and waits 2s.
+- **When he dies:** his bodyguards go with him and his dynamite fizzles out.
+- **Fog:** he walks about but doesn't shoot or throw. **Flare:** he aims and throws at it. **Flashbulb:** freezes him and holds his dynamite.
 
 ## Structure
 

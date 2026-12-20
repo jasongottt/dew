@@ -89,8 +89,8 @@ func level_after(path):
 
 # walking off the bottom: the old level slides up and away while the next one
 # slides up into place and the player walks down onto it, like prairie king.
-# climbing a ladder out (see climb_out in level.gd) it all goes the other way:
-# the next level's above, it comes down and you come up over its bottom edge.
+# climbing the ladder out (see climb_out in level.gd) it all goes the other way:
+# the next level's above, it comes down and you come up through its bottom gate.
 # lives here because the old level gets deleted halfway through
 func scroll_to(scene, climbing = false):
 	var tree = get_tree()

@@ -22,6 +22,7 @@ has_shop = true
 shop_on_foot = true
 black_cat = true
 van_column = 17
+climb_out = true
 
 [node name="EnemySpawner" type="Node2D" parent="." unique_id=314370287 node_paths=PackedStringArray("tiles")]
 script = ExtResource("2_ax5tc")
